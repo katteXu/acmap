@@ -1,6 +1,6 @@
-# amap（中文说明）
+# acmap（中文说明）
 
-`amap` 是一个基于 `tokio` channel 的 Actor + 分片（sharded）异步 Map。
+`acmap` 是一个基于 `tokio` channel 的 Actor + 分片（sharded）异步 Map。
 
 它提供了接近 DashMap 常见能力的 API，并包含两种写入路径：
 - `insert`：请求-响应写入（返回旧值）
@@ -19,17 +19,17 @@
 
 ```toml
 [dependencies]
-amap = { path = "." }
+acmap = { path = "." }
 ```
 
 ## 快速开始
 
 ```rust
-use amap::AMap;
+use acmap::AcMap;
 
 #[tokio::main]
 async fn main() {
-    let map = AMap::<u64, u64>::new();
+    let map = AcMap::<u64, u64>::new();
 
     assert_eq!(map.insert(1, 10).await, None);
     assert_eq!(map.get(1).await, Some(10));
@@ -50,9 +50,9 @@ cargo run --example benchmark -q
 
 ## 项目结构
 
-- `src/amap/mod.rs`：公开 API、分片路由
-- `src/amap/messages.rs`：消息定义
-- `src/amap/shard.rs`：分片 Actor 运行循环
+- `src/acmap/mod.rs`：公开 API、分片路由
+- `src/acmap/messages.rs`：消息定义
+- `src/acmap/shard.rs`：分片 Actor 运行循环
 - `examples/benchmark.rs`：基准演示
 
 ## 相关文档

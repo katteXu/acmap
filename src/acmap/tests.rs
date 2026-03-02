@@ -1,8 +1,8 @@
-use super::AMap;
+use super::AcMap;
 
 #[tokio::test]
 async fn test_insert_get_remove() {
-    let amap = AMap::<u64, u64>::new();
+    let amap = AcMap::<u64, u64>::new();
 
     assert!(amap.is_empty().await);
     assert_eq!(amap.insert(1, 10).await, None);
@@ -18,7 +18,7 @@ async fn test_insert_get_remove() {
 
 #[tokio::test]
 async fn test_clear() {
-    let amap = AMap::<u64, u64>::with_capacity(16);
+    let amap = AcMap::<u64, u64>::with_capacity(16);
     amap.insert(1, 1).await;
     amap.insert(2, 2).await;
     assert_eq!(amap.len().await, 2);
@@ -31,7 +31,7 @@ async fn test_clear() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn test_concurrent_insert() {
-    let amap = AMap::<u64, u64>::new();
+    let amap = AcMap::<u64, u64>::new();
     let workers: u64 = 4;
     let per_worker: u64 = 10_000;
 
@@ -56,7 +56,7 @@ async fn test_concurrent_insert() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn test_concurrent_insert_fast() {
-    let amap = AMap::<u64, u64>::new();
+    let amap = AcMap::<u64, u64>::new();
     let workers: u64 = 4;
     let per_worker: u64 = 10_000;
 
@@ -81,7 +81,7 @@ async fn test_concurrent_insert_fast() {
 
 #[tokio::test]
 async fn test_insert_fast_batch() {
-    let amap = AMap::<u64, u64>::new();
+    let amap = AcMap::<u64, u64>::new();
     amap.insert_fast_batch((0..10_000).map(|i| (i, i)));
 
     assert_eq!(amap.len().await, 10_000);

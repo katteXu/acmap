@@ -1,8 +1,8 @@
-# amap
+# acmap
 
 [English](README.md) | [中文](README.zh-CN.md)
 
-`amap` is an actor-style, sharded async map for Rust, built on `tokio` channels.
+`acmap` is an actor-style, sharded async map for Rust, built on `tokio` channels.
 
 It provides a DashMap-like API surface for common operations, with two write paths:
 - `insert`: request/response write (returns previous value)
@@ -21,17 +21,17 @@ Add to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-amap = { path = "." }
+acmap = { path = "." }
 ```
 
 ## Quick Start
 
 ```rust
-use amap::AMap;
+use acmap::AcMap;
 
 #[tokio::main]
 async fn main() {
-    let map = AMap::<u64, u64>::new();
+    let map = AcMap::<u64, u64>::new();
 
     assert_eq!(map.insert(1, 10).await, None);
     assert_eq!(map.get(1).await, Some(10));
@@ -52,9 +52,9 @@ cargo run --example benchmark -q
 
 ## Project Layout
 
-- `src/amap/mod.rs`: public API and sharding logic
-- `src/amap/messages.rs`: actor message definitions
-- `src/amap/shard.rs`: shard actor runtime loop
+- `src/acmap/mod.rs`: public API and sharding logic
+- `src/acmap/messages.rs`: actor message definitions
+- `src/acmap/shard.rs`: shard actor runtime loop
 - `examples/benchmark.rs`: benchmark-like demo
 
 ## License

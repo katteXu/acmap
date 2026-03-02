@@ -10,23 +10,23 @@ use super::shard::spawn_shard;
 ///
 /// Similar to DashMap's common API surface, but all operations are async and
 /// values are copied/cloned across channel boundaries.
-pub struct AMap<K, V> {
+pub struct AcMap<K, V> {
     shards: Vec<mpsc::UnboundedSender<ActorMessage<K, V>>>,
     hasher: RandomState,
     shard_mask: usize,
 }
 
-impl<K, V> fmt::Debug for AMap<K, V>
+impl<K, V> fmt::Debug for AcMap<K, V>
 where
     K: fmt::Debug,
     V: fmt::Debug,
 {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_struct("AMap").finish_non_exhaustive()
+        f.debug_struct("AcMap").finish_non_exhaustive()
     }
 }
 
-impl<K, V> Clone for AMap<K, V> {
+impl<K, V> Clone for AcMap<K, V> {
     fn clone(&self) -> Self {
         Self {
             shards: self.shards.clone(),
@@ -36,7 +36,7 @@ impl<K, V> Clone for AMap<K, V> {
     }
 }
 
-impl<K, V> Default for AMap<K, V>
+impl<K, V> Default for AcMap<K, V>
 where
     K: Eq + Hash + Clone + Send + 'static,
     V: Clone + Send + 'static,
@@ -46,7 +46,7 @@ where
     }
 }
 
-impl<K, V> AMap<K, V>
+impl<K, V> AcMap<K, V>
 where
     K: Eq + Hash + Clone + Send + 'static,
     V: Clone + Send + 'static,
@@ -91,15 +91,15 @@ where
                 value,
                 resp: resp_tx,
             })
-            .expect("AMap actor task is not running");
+            .expect("AcMap actor task is not running");
 
-        resp_rx.await.expect("AMap actor dropped response channel")
+        resp_rx.await.expect("AcMap actor dropped response channel")
     }
 
     pub fn insert_fast(&self, key: K, value: V) {
         self.shard_tx(&key)
             .send(ActorMessage::InsertFast { key, value })
-            .expect("AMap actor task is not running");
+            .expect("AcMap actor task is not running");
     }
 
     pub fn insert_fast_batch<I>(&self, entries: I)
@@ -119,7 +119,7 @@ where
             }
             self.shards[idx]
                 .send(ActorMessage::InsertFastBatch { entries: batch })
-                .expect("AMap actor task is not running");
+                .expect("AcMap actor task is not running");
         }
     }
 
@@ -127,18 +127,18 @@ where
         let (resp_tx, resp_rx) = oneshot::channel();
         self.shard_tx(&key)
             .send(ActorMessage::Get { key, resp: resp_tx })
-            .expect("AMap actor task is not running");
+            .expect("AcMap actor task is not running");
 
-        resp_rx.await.expect("AMap actor dropped response channel")
+        resp_rx.await.expect("AcMap actor dropped response channel")
     }
 
     pub async fn remove(&self, key: K) -> Option<(K, V)> {
         let (resp_tx, resp_rx) = oneshot::channel();
         self.shard_tx(&key)
             .send(ActorMessage::Remove { key, resp: resp_tx })
-            .expect("AMap actor task is not running");
+            .expect("AcMap actor task is not running");
 
-        resp_rx.await.expect("AMap actor dropped response channel")
+        resp_rx.await.expect("AcMap actor dropped response channel")
     }
 
     pub async fn len(&self) -> usize {
@@ -147,13 +147,13 @@ where
         for tx in &self.shards {
             let (resp_tx, resp_rx) = oneshot::channel();
             tx.send(ActorMessage::Len { resp: resp_tx })
-                .expect("AMap actor task is not running");
+                .expect("AcMap actor task is not running");
             receivers.push(resp_rx);
         }
 
         let mut total = 0usize;
         for rx in receivers {
-            total += rx.await.expect("AMap actor dropped response channel");
+            total += rx.await.expect("AcMap actor dropped response channel");
         }
 
         total
@@ -165,12 +165,12 @@ where
         for tx in &self.shards {
             let (resp_tx, resp_rx) = oneshot::channel();
             tx.send(ActorMessage::IsEmpty { resp: resp_tx })
-                .expect("AMap actor task is not running");
+                .expect("AcMap actor task is not running");
             receivers.push(resp_rx);
         }
 
         for rx in receivers {
-            if !rx.await.expect("AMap actor dropped response channel") {
+            if !rx.await.expect("AcMap actor dropped response channel") {
                 return false;
             }
         }
@@ -182,15 +182,15 @@ where
         let (resp_tx, resp_rx) = oneshot::channel();
         self.shard_tx(&key)
             .send(ActorMessage::ContainsKey { key, resp: resp_tx })
-            .expect("AMap actor task is not running");
+            .expect("AcMap actor task is not running");
 
-        resp_rx.await.expect("AMap actor dropped response channel")
+        resp_rx.await.expect("AcMap actor dropped response channel")
     }
 
     pub fn clear(&self) {
         for tx in &self.shards {
             tx.send(ActorMessage::Clear)
-                .expect("AMap actor task is not running");
+                .expect("AcMap actor task is not running");
         }
     }
 }

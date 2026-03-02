@@ -5,4 +5,4 @@ mod shard;
 #[cfg(test)]
 mod tests;
 
-pub use map::AMap;
+pub use map::AcMap;

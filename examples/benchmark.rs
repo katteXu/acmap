@@ -1,4 +1,4 @@
-use acmap::AMap;
+use acmap::AcMap;
 use dashmap::DashMap;
 use std::{
     collections::HashMap,
@@ -28,9 +28,9 @@ async fn main() {
     let single_thread = vec![
         run_sync("HashMap", NUM_ITERATIONS, test_hashmap),
         run_sync("DashMap", NUM_ITERATIONS, test_dashmap),
-        run_async("AMap", NUM_ITERATIONS, test_amap).await,
-        run_async("AMap(Fast)", NUM_ITERATIONS, test_amap_fast).await,
-        run_async("AMap(FastBatch)", NUM_ITERATIONS, test_amap_fast_batch).await,
+        run_async("AcMap", NUM_ITERATIONS, test_amap).await,
+        run_async("AcMap(Fast)", NUM_ITERATIONS, test_amap_fast).await,
+        run_async("AcMap(FastBatch)", NUM_ITERATIONS, test_amap_fast_batch).await,
     ];
 
     let multi_thread = vec![
@@ -41,10 +41,15 @@ async fn main() {
         )
         .await,
         run_async("DashMap(MT)", NUM_ITERATIONS, test_dashmap_multi_thread).await,
-        run_async("AMap(MT)", NUM_ITERATIONS, test_amap_multi_thread).await,
-        run_async("AMap(Fast,MT)", NUM_ITERATIONS, test_amap_fast_multi_thread).await,
+        run_async("AcMap(MT)", NUM_ITERATIONS, test_amap_multi_thread).await,
         run_async(
-            "AMap(FastBatch,MT)",
+            "AcMap(Fast,MT)",
+            NUM_ITERATIONS,
+            test_amap_fast_multi_thread,
+        )
+        .await,
+        run_async(
+            "AcMap(FastBatch,MT)",
             NUM_ITERATIONS,
             test_amap_fast_batch_multi_thread,
         )
@@ -127,7 +132,7 @@ fn test_dashmap() -> usize {
 }
 
 async fn test_amap() -> usize {
-    let map = AMap::<u64, u64>::new();
+    let map = AcMap::<u64, u64>::new();
 
     for i in 0..NUM_ITERATIONS {
         map.insert(i, i).await;
@@ -137,7 +142,7 @@ async fn test_amap() -> usize {
 }
 
 async fn test_amap_fast() -> usize {
-    let map = AMap::<u64, u64>::new();
+    let map = AcMap::<u64, u64>::new();
 
     for i in 0..NUM_ITERATIONS {
         map.insert_fast(i, i);
@@ -147,7 +152,7 @@ async fn test_amap_fast() -> usize {
 }
 
 async fn test_amap_fast_batch() -> usize {
-    let map = AMap::<u64, u64>::new();
+    let map = AcMap::<u64, u64>::new();
     for start in (0..NUM_ITERATIONS).step_by(BATCH_SIZE) {
         let end = (start + BATCH_SIZE as u64).min(NUM_ITERATIONS);
         map.insert_fast_batch((start..end).map(|i| (i, i)));
@@ -209,7 +214,7 @@ async fn test_dashmap_multi_thread() -> usize {
 }
 
 async fn test_amap_multi_thread() -> usize {
-    let map = AMap::<u64, u64>::new();
+    let map = AcMap::<u64, u64>::new();
     let mut handles = Vec::new();
 
     for worker in 0..NUM_WORKERS {
@@ -230,7 +235,7 @@ async fn test_amap_multi_thread() -> usize {
 }
 
 async fn test_amap_fast_multi_thread() -> usize {
-    let map = AMap::<u64, u64>::new();
+    let map = AcMap::<u64, u64>::new();
     let mut handles = Vec::new();
 
     for worker in 0..NUM_WORKERS {
@@ -251,7 +256,7 @@ async fn test_amap_fast_multi_thread() -> usize {
 }
 
 async fn test_amap_fast_batch_multi_thread() -> usize {
-    let map = AMap::<u64, u64>::new();
+    let map = AcMap::<u64, u64>::new();
     let mut handles = Vec::new();
 
     for worker in 0..NUM_WORKERS {
